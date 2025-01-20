@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vakinha_app/core/extensions/formatter_extension.dart';
 import 'package:vakinha_app/core/ui/helpers/size_extensions.dart';
 import 'package:vakinha_app/core/ui/styles/constants.dart';
@@ -15,7 +16,7 @@ class ShoppinBagWidget extends StatelessWidget {
         .fold<double>(0.0, (total, element) => total += element.totalPrice)
         .currentcyPTBR;
     return Container(
-      padding: EdgeInsets.all(15),
+      padding: const EdgeInsets.all(15),
       width: context.screenWidth,
       height: context.percentHeight(0.1),
       decoration: const BoxDecoration(
@@ -32,7 +33,9 @@ class ShoppinBagWidget extends StatelessWidget {
         ),
       ),
       child: ElevatedButton(
-        onPressed: () {},
+        onPressed: () {
+          _goORder(context);
+        },
         child: Stack(
           children: [
             const Align(
@@ -66,5 +69,15 @@ class ShoppinBagWidget extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _goORder(BuildContext context) async {
+    final navigator = Navigator.of(context);
+    final sp = await SharedPreferences.getInstance();
+    if (!sp.containsKey('accessToken')) {
+      //login
+      final loginResult = await navigator.pushNamed('/auth/login');
+    }
+    //order
   }
 }

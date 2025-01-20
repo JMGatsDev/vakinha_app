@@ -40,5 +40,6 @@ sealed class MyTextStyles {
   );
 
   static final textButtonLabel = textBold.copyWith(fontSize: 14);
-  static final textTitle = textExtraBold.copyWith(fontSize: 28);
+  static final textTitle =
+      textExtraBold.copyWith(fontSize: 28);
 }

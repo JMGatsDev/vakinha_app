@@ -46,6 +46,7 @@ dependencies:
   equatable: ^2.0.7
   match_generator: ^0.4.2
   auto_size_text: ^3.0.0
+  shared_preferences: ^2.3.5
 
 dev_dependencies:
   flutter_test:
