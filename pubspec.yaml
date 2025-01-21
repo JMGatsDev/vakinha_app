@@ -47,6 +47,7 @@ dependencies:
   match_generator: ^0.4.2
   auto_size_text: ^3.0.0
   shared_preferences: ^2.3.5
+  validatorless: ^1.2.4
 
 dev_dependencies:
   flutter_test:
