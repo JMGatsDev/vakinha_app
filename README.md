@@ -1,7 +1,7 @@
 # 🍔 Vakinha Burger
 
 App Flutter de **delivery de hambúrgueres**: o usuário cria a conta, escolhe os lanches do cardápio, monta a sacola e vê o total do pedido.
-Projeto desenvolvido durante a **Dart Week**.
+Projeto desenvolvido durante a **Dart Week**. 🚧 O envio do pedido ainda não foi implementado.
 
 <!-- Prints: adicionar imagens em docs/prints/ e descomentar
 <p align="center">
@@ -12,11 +12,15 @@ Projeto desenvolvido durante a **Dart Week**.
 -->
 
 ## ✨ Funcionalidades
-- **Cadastro e login** com autenticação por **access token + refresh token**
+- **Cadastro e login**: o backend devolve access token e refresh token, que ficam salvos no aparelho com `shared_preferences`
 - **Cardápio** carregado da API
 - **Detalhe do produto**, com seletor de quantidade e preço calculado na hora
 - **Sacola de compras**, com o total do pedido e confirmação antes de remover um item
-- Sessão salva no aparelho com `shared_preferences`
+
+### 🚧 Ainda não implementado
+- Envio do pedido (o botão da sacola leva ao login, mas o pedido não é enviado)
+- Envio do token nas requisições e renovação automática pelo refresh token
+- Logout
 
 ## 🛠️ Tecnologias
 | Área | Pacotes |
@@ -62,7 +66,7 @@ Pré-requisitos: Flutter (Dart ≥ 3.5) e o **backend do Vakinha Burger** rodand
 > então ele serve para configuração (como a URL da API), nunca para segredos.
 
 ## 📚 O que aprendi
-Pratiquei **Bloc/Cubit** com estados gerados pelo **match_generator**, autenticação com **refresh token**, consumo de API com **Dio** e organização de dependências com **Provider**.
+Pratiquei **Bloc/Cubit** com estados gerados pelo **match_generator**, fluxo de login com **tokens**, consumo de API com **Dio** e organização de dependências com **Provider**.
 
 ---
 Desenvolvido por **João Marcos Gatis**. [Portfólio](https://jmgatsdev.github.io) · [LinkedIn](https://www.linkedin.com/in/joaomarcosgatis/)
