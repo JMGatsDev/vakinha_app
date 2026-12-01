@@ -10,4 +10,18 @@ O Vakinha Burger é um aplicativo de entrega, onde o usuário pode escolher um h
 * Dio
 * Match Package
 
+## Como rodar
+
+1. Na raiz do projeto, crie um arquivo `.env` com o endereço do backend do Vakinha Burger:
+   ```
+   backend_base_url=http://localhost:8080
+   ```
+2. Rode:
+   ```bash
+   flutter pub get
+   flutter run
+   ```
+
+> O `.env` não é versionado. No Flutter, os valores dele vão dentro do app,
+> então ele serve para configuração (como a URL da API), nunca para segredos.
 

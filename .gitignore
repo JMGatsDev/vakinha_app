@@ -41,3 +41,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Variáveis de ambiente (nunca versionar)
+.env
+.env.*
+!.env.example
