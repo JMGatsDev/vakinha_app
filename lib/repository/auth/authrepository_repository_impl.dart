@@ -5,7 +5,7 @@ import 'package:vakinha_app/core/exceptions/repository_exception.dart';
 import 'package:vakinha_app/core/rest_client/custom_dio.dart';
 import 'package:vakinha_app/models/auth_model.dart';
 
-import '../../core/exceptions/UnauthorizedExceptions.dart';
+import '../../core/exceptions/unauthorized_exceptions.dart';
 import 'authrepository_repository.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
