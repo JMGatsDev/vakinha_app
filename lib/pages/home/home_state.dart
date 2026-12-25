@@ -13,36 +13,41 @@ class HomeState extends Equatable {
   final List<ProductModel> products;
   final String? errorMessage;
   final List<OrderProductDto> shoppingBag;
+  final bool isLoggedIn;
 
   const HomeState({
     required this.shoppingBag,
     required this.status,
     required this.products,
     this.errorMessage,
+    this.isLoggedIn = false,
   });
 
   const HomeState.initial()
       : status = HomeStateStatus.initial,
         products = const [],
         shoppingBag = const [],
-        errorMessage = null;
+        errorMessage = null,
+        isLoggedIn = false;
 
   @override
   @override
-  List<Object?> get props => [status, products, errorMessage, shoppingBag];
+  List<Object?> get props =>
+      [status, products, errorMessage, shoppingBag, isLoggedIn];
 
   HomeState copyWith({
     HomeStateStatus? status,
     List<ProductModel>? products,
     List<OrderProductDto>? shoppingBag,
     String? errorMessage,
-    // List<OrderProductDto>? shoppingBag,
+    bool? isLoggedIn,
   }) {
     return HomeState(
       status: status ?? this.status,
       products: products ?? this.products,
       errorMessage: errorMessage ?? this.errorMessage,
       shoppingBag: shoppingBag ?? this.shoppingBag,
+      isLoggedIn: isLoggedIn ?? this.isLoggedIn,
     );
   }
 }

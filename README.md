@@ -16,11 +16,10 @@ Projeto desenvolvido durante a **Dart Week**. 🚧 O envio do pedido ainda não 
 - **Cardápio** carregado da API
 - **Detalhe do produto**, com seletor de quantidade e preço calculado na hora
 - **Sacola de compras**, com o total do pedido e confirmação antes de remover um item
+- **Sessão**: quem já entrou vai direto para o cardápio, com renovação automática do token e logout
 
 ### 🚧 Ainda não implementado
 - Envio do pedido (o botão da sacola leva ao login, mas o pedido não é enviado)
-- Envio do token nas requisições e renovação automática pelo refresh token
-- Logout
 
 ## 🛠️ Tecnologias
 | Área | Pacotes |

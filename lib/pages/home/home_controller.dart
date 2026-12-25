@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vakinha_app/dto/order_product_dto.dart';
 import 'package:vakinha_app/pages/home/home_state.dart';
 
@@ -22,6 +23,18 @@ class HomeController extends Cubit<HomeState> {
           status: HomeStateStatus.error,
           errorMessage: 'Erro ao buscar Produtos'));
     }
+  }
+
+  Future<void> checkSession() async {
+    final sp = await SharedPreferences.getInstance();
+    emit(state.copyWith(isLoggedIn: sp.containsKey('accessToken')));
+  }
+
+  Future<void> logout() async {
+    final sp = await SharedPreferences.getInstance();
+    await sp.remove('accessToken');
+    await sp.remove('refreshToken');
+    emit(state.copyWith(isLoggedIn: false));
   }
 
   void addOrRemoveUpdateBag(OrderProductDto orderProduct) {

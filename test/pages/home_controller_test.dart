@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vakinha_app/core/exceptions/repository_exception.dart';
 import 'package:vakinha_app/dto/order_product_dto.dart';
 import 'package:vakinha_app/models/product_model.dart';
@@ -58,5 +59,19 @@ void main() {
 
     setAmount(0);
     expect(controller.state.shoppingBag, isEmpty);
+  });
+
+  test('logout apaga os tokens', () async {
+    SharedPreferences.setMockInitialValues(
+        {'accessToken': 'access', 'refreshToken': 'refresh'});
+    final controller = HomeController(_FakeProductsRepository());
+
+    await controller.checkSession();
+    expect(controller.state.isLoggedIn, isTrue);
+
+    await controller.logout();
+    final sp = await SharedPreferences.getInstance();
+    expect(controller.state.isLoggedIn, isFalse);
+    expect(sp.getKeys(), isEmpty);
   });
 }
