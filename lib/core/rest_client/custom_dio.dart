@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
+import 'package:flutter/foundation.dart';
 
 import '../config/env/env.dart';
 
@@ -12,13 +13,12 @@ class CustomDio extends DioForNative {
             receiveTimeout: const Duration(seconds: 6),
           ),
         ) {
-    interceptors.add(
-      LogInterceptor(
-        requestBody: true,
-        responseBody: true,
-        requestHeader: true,
-      ),
-    );
+    if (kDebugMode) {
+      // Sem corpo nem headers: eles carregam senha e tokens.
+      interceptors.add(
+        LogInterceptor(requestHeader: false, responseHeader: false),
+      );
+    }
   }
 
   CustomDio auth() {

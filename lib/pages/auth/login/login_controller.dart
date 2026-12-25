@@ -2,7 +2,7 @@ import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vakinha_app/core/exceptions/UnauthorizedExceptions.dart';
+import 'package:vakinha_app/core/exceptions/unauthorized_exceptions.dart';
 import 'package:vakinha_app/pages/auth/login/login_state.dart';
 import 'package:vakinha_app/repository/auth/authrepository_repository.dart';
 

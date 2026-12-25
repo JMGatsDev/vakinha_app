@@ -76,7 +76,7 @@ class ShoppinBagWidget extends StatelessWidget {
     final sp = await SharedPreferences.getInstance();
     if (!sp.containsKey('accessToken')) {
       //login
-      final loginResult = await navigator.pushNamed('/auth/login');
+      await navigator.pushNamed('/auth/login');
     }
     //order
   }

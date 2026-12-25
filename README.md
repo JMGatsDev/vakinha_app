@@ -48,7 +48,7 @@ lib/
 - Um `BaseState` centraliza loader e mensagens, evitando repetir esse código em cada tela.
 
 ## ▶️ Como rodar
-Pré-requisitos: Flutter (Dart ≥ 3.5) e o **backend do Vakinha Burger** rodando.
+Pré-requisitos: Flutter ≥ 3.47 (Dart ≥ 3.13) e o **backend do Vakinha Burger** rodando.
 
 1. Na raiz do projeto, crie um arquivo `.env` com o endereço do backend:
    ```

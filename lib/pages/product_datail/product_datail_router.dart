@@ -6,7 +6,7 @@ import 'package:vakinha_app/pages/product_datail/product_detail_controller.dart'
 class ProductDetailRouter {
   ProductDetailRouter._();
 
-  static get page => MultiProvider(
+  static Widget get page => MultiProvider(
         providers: [
           Provider(
             create: (context) => ProductDetailController(),
