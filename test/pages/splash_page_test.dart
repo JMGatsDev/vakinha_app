@@ -1,0 +1,29 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vakinha_app/pages/splash/splash_page.dart';
+
+void main() {
+  Future<void> pumpSplash(
+      WidgetTester tester, Map<String, Object> session) async {
+    SharedPreferences.setMockInitialValues(session);
+    await tester.pumpWidget(MaterialApp(routes: {
+      '/': (_) => const SplashPage(),
+      '/home': (_) => const Text('home'),
+    }));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('com sessão salva vai direto para a home', (tester) async {
+    await pumpSplash(tester, {'accessToken': 'access'});
+
+    expect(find.text('home'), findsOneWidget);
+    expect(find.text('Acessar'), findsNothing);
+  });
+
+  testWidgets('sem sessão continua na splash', (tester) async {
+    await pumpSplash(tester, {});
+
+    expect(find.text('Acessar'), findsOneWidget);
+  });
+}

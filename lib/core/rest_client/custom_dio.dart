@@ -3,8 +3,11 @@ import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart';
 
 import '../config/env/env.dart';
+import 'auth_interceptor.dart';
 
 class CustomDio extends DioForNative {
+  late final _authInterceptor = AuthInterceptor(this);
+
   CustomDio()
       : super(
           BaseOptions(
@@ -22,10 +25,14 @@ class CustomDio extends DioForNative {
   }
 
   CustomDio auth() {
+    if (!interceptors.contains(_authInterceptor)) {
+      interceptors.add(_authInterceptor);
+    }
     return this;
   }
 
   CustomDio unauth() {
+    interceptors.remove(_authInterceptor);
     return this;
   }
 }

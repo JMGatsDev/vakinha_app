@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vakinha_app/core/extensions/formatter_extension.dart';
 import 'package:vakinha_app/core/ui/helpers/size_extensions.dart';
 import 'package:vakinha_app/core/ui/styles/constants.dart';
 import 'package:vakinha_app/dto/order_product_dto.dart';
+import 'package:vakinha_app/pages/home/home_controller.dart';
 
 class ShoppinBagWidget extends StatelessWidget {
   const ShoppinBagWidget({super.key, required this.bag});
@@ -73,10 +75,12 @@ class ShoppinBagWidget extends StatelessWidget {
 
   Future<void> _goORder(BuildContext context) async {
     final navigator = Navigator.of(context);
+    final controller = context.read<HomeController>();
     final sp = await SharedPreferences.getInstance();
     if (!sp.containsKey('accessToken')) {
       //login
       await navigator.pushNamed('/auth/login');
+      await controller.checkSession();
     }
     //order
   }

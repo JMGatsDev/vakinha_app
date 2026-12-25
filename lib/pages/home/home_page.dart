@@ -27,14 +27,30 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
   @override
   void onReady() {
     controller.loadProducts();
+    controller.checkSession();
     super.onReady();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: DeliveryAppBar(),
+      appBar: DeliveryAppBar(
+        actions: [
+          BlocSelector<HomeController, HomeState, bool>(
+            selector: (state) => state.isLoggedIn,
+            builder: (context, isLoggedIn) => Visibility(
+              visible: isLoggedIn,
+              child: IconButton(
+                tooltip: 'Sair',
+                onPressed: controller.logout,
+                icon: const Icon(Icons.logout),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: BlocConsumer<HomeController, HomeState>(
+        listenWhen: (previous, current) => previous.status != current.status,
         listener: (context, state) {
           state.status.matchAny(
             any: hideLoader,
