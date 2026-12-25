@@ -37,6 +37,8 @@ class HomeController extends Cubit<HomeState> {
     emit(state.copyWith(isLoggedIn: false));
   }
 
+  void clearBag() => emit(state.copyWith(shoppingBag: []));
+
   void addOrRemoveUpdateBag(OrderProductDto orderProduct) {
     final shoppingBag = [...state.shoppingBag];
 
