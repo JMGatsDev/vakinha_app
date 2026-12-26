@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import 'package:vakinha_app/core/exceptions/repository_exception.dart';
 import 'package:vakinha_app/core/exceptions/unauthorized_exceptions.dart';
 import 'package:vakinha_app/dto/order_product_dto.dart';
+import 'package:vakinha_app/models/order_model.dart';
+import 'package:vakinha_app/models/payment_type.dart';
 import 'package:vakinha_app/models/product_model.dart';
 import 'package:vakinha_app/pages/order/order_controller.dart';
 import 'package:vakinha_app/pages/order/order_page.dart';
@@ -13,11 +15,17 @@ import 'package:vakinha_app/repository/order/order_repository.dart';
 
 class _FakeOrderRepository implements OrderRepository {
   final addresses = <String>[];
+  final payments = <PaymentType>[];
   var response = Completer<void>();
 
   @override
-  Future<void> saveOrder(List<OrderProductDto> products, String address) {
+  Future<List<OrderModel>> findMyOrders() async => [];
+
+  @override
+  Future<void> saveOrder(
+      List<OrderProductDto> products, String address, PaymentType payment) {
     addresses.add(address);
+    payments.add(payment);
     return response.future;
   }
 }
@@ -34,6 +42,9 @@ void main() {
   final changes = <int>[];
 
   Future<void> pumpOrder(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
     repository = _FakeOrderRepository();
     result = null;
     changes.clear();
@@ -62,6 +73,7 @@ void main() {
 
   Future<void> send(WidgetTester tester) async {
     await tester.enterText(find.byType(TextFormField), ' Rua A, 1 ');
+    await tester.tap(find.text('Pix'));
     await tester.tap(find.text('Finalizar pedido'));
     await tester.pump();
   }
@@ -86,6 +98,28 @@ void main() {
 
     expect(find.text('Endereço obrigatório'), findsOneWidget);
     expect(repository.addresses, isEmpty);
+  });
+
+  testWidgets('exige a forma de pagamento e a mostra na tela', (tester) async {
+    await pumpOrder(tester);
+    // Tela baixa: o campo começa escondido atrás da barra.
+    tester.view.physicalSize = const Size(1080, 1300);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField), 'Rua A, 1');
+    await tester.tap(find.text('Finalizar pedido'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Escolha como pagar'), findsOneWidget);
+    expect(repository.addresses, isEmpty);
+
+    await tester.tap(find.text('Dinheiro'));
+    await tester.pump();
+    expect(find.text('Escolha como pagar'), findsNothing);
+    await tester.tap(find.text('Finalizar pedido'));
+    await tester.pump();
+
+    expect(repository.payments, [PaymentType.cash]);
   });
 
   testWidgets('muda quantidades e fecha ao esvaziar a sacola', (tester) async {
@@ -121,6 +155,7 @@ void main() {
     await settle(tester);
 
     expect(repository.addresses, ['Rua A, 1']);
+    expect(repository.payments, [PaymentType.pix]);
     expect(result, isTrue);
     expect(find.text('abrir'), findsOneWidget);
   });
@@ -149,8 +184,8 @@ void main() {
     final repository = _FakeOrderRepository();
     final controller = OrderController(repository);
 
-    final first = controller.saveOrder([], 'Rua A');
-    await controller.saveOrder([], 'Rua A');
+    final first = controller.saveOrder([], 'Rua A', PaymentType.pix);
+    await controller.saveOrder([], 'Rua A', PaymentType.pix);
     repository.response.complete();
     await first;
 

@@ -6,7 +6,7 @@ Projeto desenvolvido durante a **Dart Week**.
 <p align="center">
   <img src="docs/prints/cardapio.png" width="200" alt="Cardápio com busca e sacola">
   <img src="docs/prints/detalhe.png" width="200" alt="Detalhe do produto">
-  <img src="docs/prints/sacola.png" width="200" alt="Sacola com quantidades e endereço">
+  <img src="docs/prints/sacola.png" width="200" alt="Sacola com quantidades, endereço e forma de pagamento">
   <img src="docs/prints/login.png" width="200" alt="Tela de login">
 </p>
 
@@ -15,11 +15,12 @@ Projeto desenvolvido durante a **Dart Week**.
 - **Cardápio** carregado da API, com busca, adição direta pelo "+" e opção de tentar de novo se a conexão falhar
 - **Detalhe do produto**, com seletor de quantidade e preço calculado na hora
 - **Sacola de compras**, com o total do pedido e confirmação antes de remover um item
-- **Sacola do pedido** com quantidades editáveis, total e endereço de entrega, enviada com o token do usuário
+- **Sacola do pedido** com quantidades editáveis, total, endereço e forma de pagamento na entrega (dinheiro, cartão ou Pix), enviada com o token do usuário
+- **Meus pedidos**: lista dos pedidos já feitos, com data, total e pagamento, do mais novo para o mais antigo
 - **Sessão**: quem já entrou vai direto para o cardápio, com renovação automática do token e logout
 
 ### 🚧 Ainda não implementado
-- Forma de pagamento e acompanhamento dos pedidos
+- Pagamento pelo app e acompanhamento da entrega
 
 ## 🛠️ Tecnologias
 | Área | Pacotes |
@@ -36,10 +37,10 @@ Padrão **MVC com Cubit**:
 ```
 lib/
 ├── core/         # env, rest client (Dio), exceções, extensões, tema e widgets reutilizáveis
-├── models/       # AuthModel, ProductModel
+├── models/       # AuthModel, ProductModel, OrderModel, PaymentType
 ├── dto/          # OrderProductDto (produto + quantidade + total)
 ├── repository/   # acesso à API (auth, products, order)
-└── pages/        # splash, auth (login/cadastro), home (cardápio + sacola), product_detail, order
+└── pages/        # splash, auth (login/cadastro), home (cardápio + sacola), product_detail, order, my_orders
 ```
 
 - Cada página tem **page + controller (Cubit) + state + router**. O router injeta as dependências com Provider.
