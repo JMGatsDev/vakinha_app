@@ -6,7 +6,7 @@ Projeto desenvolvido durante a **Dart Week**.
 <p align="center">
   <img src="docs/prints/cardapio.png" width="200" alt="Cardápio com busca e sacola">
   <img src="docs/prints/detalhe.png" width="200" alt="Detalhe do produto">
-  <img src="docs/prints/sacola.png" width="200" alt="Sacola com quantidades e endereço">
+  <img src="docs/prints/sacola.png" width="200" alt="Sacola com quantidades, endereço e forma de pagamento">
   <img src="docs/prints/login.png" width="200" alt="Tela de login">
 </p>
 
