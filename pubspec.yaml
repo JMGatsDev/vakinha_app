@@ -46,8 +46,8 @@ dependencies:
   equatable: ^3.0.0
   match: ^0.4.1
   auto_size_text: ^3.0.0
-  shared_preferences: ^2.3.5
   validatorless: ^1.2.4
+  flutter_secure_storage: ^11.2.0
 
 dev_dependencies:
   flutter_test:

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:vakinha_app/core/ui/helpers/size_extensions.dart';
 import 'package:vakinha_app/core/ui/widgets/delivery_button.dart';
 
@@ -18,8 +18,9 @@ class _SplashPageState extends State<SplashPage> {
   }
 
   Future<void> _checkSession() async {
-    final sp = await SharedPreferences.getInstance();
-    if (mounted && sp.containsKey('accessToken')) {
+    const storage = FlutterSecureStorage();
+    final isLoggedIn = await storage.containsKey(key: 'accessToken');
+    if (mounted && isLoggedIn) {
       Navigator.of(context).pushReplacementNamed('/home');
     }
   }

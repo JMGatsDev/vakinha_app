@@ -1,7 +1,7 @@
 import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:vakinha_app/dto/order_product_dto.dart';
 import 'package:vakinha_app/pages/home/home_state.dart';
 
@@ -26,14 +26,15 @@ class HomeController extends Cubit<HomeState> {
   }
 
   Future<void> checkSession() async {
-    final sp = await SharedPreferences.getInstance();
-    emit(state.copyWith(isLoggedIn: sp.containsKey('accessToken')));
+    const storage = FlutterSecureStorage();
+    final isLoggedIn = await storage.containsKey(key: 'accessToken');
+    emit(state.copyWith(isLoggedIn: isLoggedIn));
   }
 
   Future<void> logout() async {
-    final sp = await SharedPreferences.getInstance();
-    await sp.remove('accessToken');
-    await sp.remove('refreshToken');
+    const storage = FlutterSecureStorage();
+    await storage.delete(key: 'accessToken');
+    await storage.delete(key: 'refreshToken');
     emit(state.copyWith(isLoggedIn: false));
   }
 

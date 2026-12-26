@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:vakinha_app/core/exceptions/repository_exception.dart';
 import 'package:vakinha_app/dto/order_product_dto.dart';
 import 'package:vakinha_app/models/product_model.dart';
@@ -62,7 +62,7 @@ void main() {
   });
 
   test('logout apaga os tokens', () async {
-    SharedPreferences.setMockInitialValues(
+    FlutterSecureStorage.setMockInitialValues(
         {'accessToken': 'access', 'refreshToken': 'refresh'});
     final controller = HomeController(_FakeProductsRepository());
 
@@ -70,8 +70,8 @@ void main() {
     expect(controller.state.isLoggedIn, isTrue);
 
     await controller.logout();
-    final sp = await SharedPreferences.getInstance();
+    const storage = FlutterSecureStorage();
     expect(controller.state.isLoggedIn, isFalse);
-    expect(sp.getKeys(), isEmpty);
+    expect(await storage.readAll(), isEmpty);
   });
 }

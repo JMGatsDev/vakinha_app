@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:vakinha_app/pages/splash/splash_page.dart';
 
 void main() {
   Future<void> pumpSplash(
-      WidgetTester tester, Map<String, Object> session) async {
-    SharedPreferences.setMockInitialValues(session);
+      WidgetTester tester, Map<String, String> session) async {
+    FlutterSecureStorage.setMockInitialValues(session);
     await tester.pumpWidget(MaterialApp(routes: {
       '/': (_) => const SplashPage(),
       '/home': (_) => const Text('home'),
