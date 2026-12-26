@@ -2,24 +2,32 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vakinha_app/core/extensions/formatter_extension.dart';
 import 'package:vakinha_app/core/ui/base_state/base_state.dart';
-import 'package:vakinha_app/core/ui/helpers/size_extensions.dart';
 import 'package:vakinha_app/core/ui/styles/constants.dart';
 import 'package:vakinha_app/core/ui/widgets/delivery_appbar.dart';
+import 'package:vakinha_app/core/ui/widgets/delivery_bottom_bar.dart';
 import 'package:vakinha_app/core/ui/widgets/delivery_button.dart';
+import 'package:vakinha_app/core/ui/widgets/delivery_increment_decrement_button.dart';
+import 'package:vakinha_app/core/ui/widgets/delivery_scaffold.dart';
+import 'package:vakinha_app/core/ui/widgets/glass_panel.dart';
+import 'package:vakinha_app/core/ui/widgets/product_image.dart';
 import 'package:vakinha_app/dto/order_product_dto.dart';
 import 'package:vakinha_app/pages/order/order_controller.dart';
 import 'package:vakinha_app/pages/order/order_state.dart';
 
 class OrderPage extends StatefulWidget {
-  const OrderPage({super.key, required this.bag});
+  const OrderPage({super.key, required this.bag, required this.onChanged});
 
   final List<OrderProductDto> bag;
+
+  /// Avisa o cardápio de cada mudança; quantidade 0 remove o item.
+  final ValueChanged<OrderProductDto> onChanged;
 
   @override
   State<OrderPage> createState() => _OrderPageState();
 }
 
 class _OrderPageState extends BaseState<OrderPage, OrderController> {
+  late final _bag = [...widget.bag];
   final addressC = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
@@ -29,10 +37,24 @@ class _OrderPageState extends BaseState<OrderPage, OrderController> {
     super.dispose();
   }
 
+  void _setAmount(int index, int amount) {
+    final item =
+        OrderProductDto(productModel: _bag[index].productModel, amount: amount);
+    widget.onChanged(item);
+    setState(() {
+      if (amount == 0) {
+        _bag.removeAt(index);
+      } else {
+        _bag[index] = item;
+      }
+    });
+    if (_bag.isEmpty) Navigator.pop(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final total =
-        widget.bag.fold<double>(0, (total, item) => total + item.totalPrice);
+        _bag.fold<double>(0, (total, item) => total + item.totalPrice);
     return BlocListener<OrderController, OrderState>(
       listener: (context, state) {
         state.status.matchAny(
@@ -50,55 +72,94 @@ class _OrderPageState extends BaseState<OrderPage, OrderController> {
           },
           error: () {
             hideLoader();
-            showError('Erro ao enviar o pedido');
+            showError('Não foi possível enviar o pedido, tente de novo');
           },
         );
       },
-      child: Scaffold(
+      child: DeliveryScaffold(
         appBar: DeliveryAppBar(),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Seu pedido', style: MyTextStyles.textTitle),
-                const SizedBox(height: 10),
-                for (final item in widget.bag)
-                  _OrderLine(
-                    label: '${item.amount}x ${item.productModel.name}',
-                    value: item.totalPrice,
-                    style: MyTextStyles.textRegular,
+        body: Builder(
+          builder: (context) => SingleChildScrollView(
+            padding: MediaQuery.paddingOf(context) + const EdgeInsets.all(16),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Sacola', style: MyTextStyles.textTitle),
+                  const SizedBox(height: 12),
+                  GlassPanel(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Column(
+                      children: [
+                        for (final (index, item) in _bag.indexed)
+                          _OrderLine(
+                            item: item,
+                            onAmount: (amount) => _setAmount(index, amount),
+                          ),
+                      ],
+                    ),
                   ),
-                const Divider(),
-                _OrderLine(
-                  label: 'Total',
-                  value: total,
-                  style: MyTextStyles.textExtraBold,
-                ),
-                const SizedBox(height: 20),
-                TextFormField(
-                  controller: addressC,
-                  decoration: const InputDecoration(
-                    labelText: 'Endereço de entrega',
+                  const SizedBox(height: 24),
+                  Text('Entregar em',
+                      style: MyTextStyles.textTitle.copyWith(fontSize: 18)),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: addressC,
+                    keyboardType: TextInputType.streetAddress,
+                    textCapitalization: TextCapitalization.words,
+                    textInputAction: TextInputAction.done,
+                    autofillHints: const [AutofillHints.fullStreetAddress],
+                    decoration: const InputDecoration(
+                      labelText: 'Endereço de entrega',
+                      helperText: 'Rua, número, bairro e complemento',
+                      prefixIcon: Icon(Icons.location_on_outlined),
+                    ),
+                    validator: (value) => (value ?? '').trim().isEmpty
+                        ? 'Endereço obrigatório'
+                        : null,
                   ),
-                  validator: (value) => (value ?? '').trim().isEmpty
-                      ? 'Endereço obrigatório'
-                      : null,
-                ),
-                const SizedBox(height: 20),
-                DeliveryButton(
-                  width: context.screenWidth,
-                  label: 'Finalizar pedido',
-                  onPressed: () {
-                    if (_formKey.currentState?.validate() ?? false) {
-                      controller.saveOrder(widget.bag, addressC.text.trim());
-                    }
-                  },
-                ),
-              ],
+                ],
+              ),
             ),
+          ),
+        ),
+        bottomBar: DeliveryBottomBar(
+          child: Row(
+            children: [
+              const SizedBox(width: 4),
+              Expanded(
+                flex: 2,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Total',
+                        style:
+                            MyTextStyles.textSubtitle.copyWith(fontSize: 13)),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        total.currentcyPTBR,
+                        style: MyTextStyles.textExtraBold
+                            .copyWith(fontSize: 18, color: ColorsApp.text),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                  flex: 3,
+                  child: DeliveryButton(
+                    label: 'Finalizar pedido',
+                    onPressed: () {
+                      if (_formKey.currentState?.validate() ?? false) {
+                        controller.saveOrder(_bag, addressC.text.trim());
+                      }
+                    },
+                  )),
+            ],
           ),
         ),
       ),
@@ -107,21 +168,47 @@ class _OrderPageState extends BaseState<OrderPage, OrderController> {
 }
 
 class _OrderLine extends StatelessWidget {
-  const _OrderLine(
-      {required this.label, required this.value, required this.style});
+  const _OrderLine({required this.item, required this.onAmount});
 
-  final String label;
-  final double value;
-  final TextStyle style;
+  final OrderProductDto item;
+  final ValueChanged<int> onAmount;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: style.copyWith(fontSize: 16))),
-          Text(value.currentcyPTBR, style: style.copyWith(fontSize: 16)),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: ProductImage(
+                url: item.productModel.image, width: 56, height: 56),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.productModel.name,
+                  style: MyTextStyles.textBold
+                      .copyWith(fontSize: 16, color: ColorsApp.text),
+                ),
+                Text(
+                  item.totalPrice.currentcyPTBR,
+                  style: MyTextStyles.textMedium
+                      .copyWith(fontSize: 14, color: ColorsApp.price),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          DeliveryIncrementDecrementButton(
+            amout: item.amount,
+            removes: item.amount == 1,
+            incrementTap: () => onAmount(item.amount + 1),
+            decrementTap: () => onAmount(item.amount - 1),
+          ),
         ],
       ),
     );

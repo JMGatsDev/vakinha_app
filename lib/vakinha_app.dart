@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:vakinha_app/core/provider/application_bindings.dart';
 import 'package:vakinha_app/core/ui/styles/app_theme.dart';
 import 'package:vakinha_app/pages/auth/cadastro/register_router.dart';
@@ -15,7 +16,11 @@ class VakinhaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ApplicationBindings(
       child: MaterialApp(
-        title: 'Vakinha App',
+        title: 'Vakinha Burger',
+        debugShowCheckedModeBanner: false,
+        locale: const Locale('pt', 'BR'),
+        supportedLocales: const [Locale('pt', 'BR')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: AppTheme.themeData,
         routes: {
           '/': (context) => const SplashPage(),

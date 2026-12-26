@@ -18,12 +18,12 @@ void main() {
     await pumpSplash(tester, {'accessToken': 'access'});
 
     expect(find.text('home'), findsOneWidget);
-    expect(find.text('Acessar'), findsNothing);
+    expect(find.text('Ver cardápio'), findsNothing);
   });
 
   testWidgets('sem sessão continua na splash', (tester) async {
     await pumpSplash(tester, {});
 
-    expect(find.text('Acessar'), findsOneWidget);
+    expect(find.text('Ver cardápio'), findsOneWidget);
   });
 }

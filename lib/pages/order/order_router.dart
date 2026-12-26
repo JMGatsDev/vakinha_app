@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:vakinha_app/dto/order_product_dto.dart';
 import 'package:vakinha_app/pages/order/order_controller.dart';
 import 'package:vakinha_app/pages/order/order_page.dart';
 import 'package:vakinha_app/repository/order/order_repository.dart';
@@ -18,9 +17,10 @@ class OrderRouter {
             create: (context) => OrderController(context.read()),
           ),
         ],
-        builder: (context, child) => OrderPage(
-          bag: ModalRoute.of(context)!.settings.arguments
-              as List<OrderProductDto>,
-        ),
+        builder: (context, child) {
+          final args = ModalRoute.of(context)!.settings.arguments
+              as Map<String, dynamic>;
+          return OrderPage(bag: args['bag'], onChanged: args['onChanged']);
+        },
       );
 }

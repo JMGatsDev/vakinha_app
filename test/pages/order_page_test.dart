@@ -31,10 +31,12 @@ OrderProductDto _item(String name, double price, int amount) => OrderProductDto(
 void main() {
   late _FakeOrderRepository repository;
   Object? result;
+  final changes = <int>[];
 
   Future<void> pumpOrder(WidgetTester tester) async {
     repository = _FakeOrderRepository();
     result = null;
+    changes.clear();
     await tester.pumpWidget(MaterialApp(
       routes: {'/auth/login': (_) => const Text('tela de login')},
       home: Builder(
@@ -44,7 +46,9 @@ void main() {
               builder: (_) => Provider(
                 create: (_) => OrderController(repository),
                 child: OrderPage(
-                    bag: [_item('X-Burger', 10, 2), _item('X-Tudo', 5.5, 1)]),
+                  bag: [_item('X-Burger', 10, 2), _item('X-Tudo', 5.5, 1)],
+                  onChanged: (item) => changes.add(item.amount),
+                ),
               ),
             ),
           ),
@@ -73,7 +77,7 @@ void main() {
   testWidgets('mostra itens e total, e exige endereço', (tester) async {
     await pumpOrder(tester);
 
-    expect(find.text('2x X-Burger'), findsOneWidget);
+    expect(find.text('X-Burger'), findsOneWidget);
     expect(find.textContaining('25,50'), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField), '   ');
@@ -82,6 +86,28 @@ void main() {
 
     expect(find.text('Endereço obrigatório'), findsOneWidget);
     expect(repository.addresses, isEmpty);
+  });
+
+  testWidgets('muda quantidades e fecha ao esvaziar a sacola', (tester) async {
+    await pumpOrder(tester);
+
+    await tester.tap(find.byTooltip('Aumentar').first);
+    await tester.pump();
+    expect(find.textContaining('35,50'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Remover'));
+    await tester.pump();
+    expect(find.text('X-Tudo'), findsNothing);
+
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byTooltip('Diminuir'));
+      await tester.pump();
+    }
+    await tester.tap(find.byTooltip('Remover'));
+    await tester.pumpAndSettle();
+
+    expect(changes, [3, 0, 2, 1, 0]);
+    expect(find.text('abrir'), findsOneWidget);
   });
 
   testWidgets('pedido enviado fecha a tela com sucesso', (tester) async {
@@ -102,8 +128,7 @@ void main() {
   testWidgets('falha mantém a tela e o endereço', (tester) async {
     await pumpOrder(tester);
     await send(tester);
-    repository.response
-        .completeError(RepositoryException(message: 'falhou'));
+    repository.response.completeError(RepositoryException(message: 'falhou'));
     await settle(tester);
 
     expect(find.text('Finalizar pedido'), findsOneWidget);
