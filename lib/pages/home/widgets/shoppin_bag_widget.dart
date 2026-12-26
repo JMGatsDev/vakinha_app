@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:vakinha_app/core/extensions/formatter_extension.dart';
-import 'package:vakinha_app/core/ui/helpers/size_extensions.dart';
 import 'package:vakinha_app/core/ui/styles/constants.dart';
+import 'package:vakinha_app/core/ui/widgets/delivery_bottom_bar.dart';
+import 'package:vakinha_app/core/ui/widgets/delivery_button.dart';
 import 'package:vakinha_app/dto/order_product_dto.dart';
 import 'package:vakinha_app/pages/home/home_controller.dart';
 
@@ -14,61 +15,37 @@ class ShoppinBagWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final totalBag = bag
-        .fold<double>(0.0, (total, element) => total += element.totalPrice)
-        .currentcyPTBR;
-    return Container(
-      padding: const EdgeInsets.all(15),
-      width: context.screenWidth,
-      height: context.percentHeight(0.1),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black26,
-            blurRadius: 5,
+    final total = bag.fold<double>(0, (total, item) => total + item.totalPrice);
+    final amount = bag.fold<int>(0, (total, item) => total + item.amount);
+    return DeliveryBottomBar(
+      child: Row(
+        children: [
+          const SizedBox(width: 4),
+          Expanded(
+            flex: 2,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(amount == 1 ? '1 item' : '$amount itens',
+                    style: MyTextStyles.textSubtitle.copyWith(fontSize: 13)),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    total.currentcyPTBR,
+                    style: MyTextStyles.textExtraBold
+                        .copyWith(fontSize: 18, color: ColorsApp.text),
+                  ),
+                ),
+              ],
+            ),
           ),
+          const SizedBox(width: 12),
+          Expanded(
+              flex: 3,
+              child: DeliveryButton(
+                  onPressed: () => _goORder(context), label: 'Ver sacola')),
         ],
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(10),
-          topRight: Radius.circular(10),
-        ),
-      ),
-      child: ElevatedButton(
-        onPressed: () {
-          _goORder(context);
-        },
-        child: Stack(
-          children: [
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: Icon(
-                Icons.shopping_cart_outlined,
-                color: Colors.white,
-              ),
-            ),
-            Align(
-              alignment: Alignment.center,
-              child: Text(
-                'Ver Sacola',
-                style: MyTextStyles.textExtraBold.copyWith(
-                  color: Colors.white,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                totalBag,
-                style: MyTextStyles.textExtraBold.copyWith(
-                  color: Colors.white,
-                  fontSize: 11,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -84,7 +61,10 @@ class ShoppinBagWidget extends StatelessWidget {
       if (loggedIn != true) return;
     }
     //order
-    final ordered = await navigator.pushNamed('/order', arguments: bag);
+    final ordered = await navigator.pushNamed('/order', arguments: {
+      'bag': bag,
+      'onChanged': controller.addOrRemoveUpdateBag,
+    });
     if (ordered == true) {
       controller.clearBag();
     }

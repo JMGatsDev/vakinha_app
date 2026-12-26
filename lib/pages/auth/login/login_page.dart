@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vakinha_app/core/ui/base_state/base_state.dart';
-import 'package:vakinha_app/core/ui/helpers/size_extensions.dart';
 import 'package:vakinha_app/core/ui/styles/constants.dart';
 import 'package:vakinha_app/core/ui/widgets/delivery_appbar.dart';
 import 'package:vakinha_app/core/ui/widgets/delivery_button.dart';
+import 'package:vakinha_app/core/ui/widgets/delivery_password_field.dart';
+import 'package:vakinha_app/core/ui/widgets/delivery_scaffold.dart';
+import 'package:vakinha_app/core/ui/widgets/glass_panel.dart';
 import 'package:vakinha_app/pages/auth/login/login_controller.dart';
 import 'package:vakinha_app/pages/auth/login/login_state.dart';
 import 'package:validatorless/validatorless.dart';
@@ -29,6 +32,12 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
     super.dispose();
   }
 
+  void _submit() {
+    if (_formKey.currentState?.validate() ?? false) {
+      controller.login(emailC.text, passwordC.text);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<LoginController, LoginState>(
@@ -38,11 +47,11 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
             login: showLoader,
             loginError: () {
               hideLoader();
-              showError('Login ou senha inválidos');
+              showError('E-mail ou senha incorretos');
             },
             error: () {
               hideLoader();
-              showError('Erro ao realizar Login');
+              showError('Não foi possível entrar, tente de novo');
             },
             success: () {
               hideLoader();
@@ -50,30 +59,32 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
               Navigator.pop(context, true);
             });
       },
-      child: Scaffold(
+      child: DeliveryScaffold(
         appBar: DeliveryAppBar(),
-        body: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Form(
-                key: _formKey,
-                child: Padding(
-                  padding: const EdgeInsets.all(20.0),
+        body: Builder(
+          builder: (context) => SingleChildScrollView(
+            padding: MediaQuery.paddingOf(context) + const EdgeInsets.all(16),
+            child: GlassPanel(
+              padding: const EdgeInsets.all(20),
+              child: AutofillGroup(
+                child: Form(
+                  key: _formKey,
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        'login',
-                        style: MyTextStyles.textTitle
-                            .copyWith(color: Colors.black),
-                      ),
-                      SizedBox(
-                        height: context.percentHeight(0.03),
-                      ),
+                      Text('Entrar na conta', style: MyTextStyles.textTitle),
+                      const SizedBox(height: 24),
                       TextFormField(
                         controller: emailC,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.email],
+                        // O teclado costuma pôr um espaço depois da sugestão.
+                        inputFormatters: [
+                          FilteringTextInputFormatter.deny(RegExp(r'\s')),
+                        ],
                         decoration: const InputDecoration(
-                          labelText: 'Email',
+                          labelText: 'E-mail',
                         ),
                         validator: Validatorless.multiple(
                           [
@@ -82,68 +93,36 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
                           ],
                         ),
                       ),
-                      SizedBox(
-                        height: context.percentHeight(0.03),
-                      ),
-                      TextFormField(
+                      const SizedBox(height: 16),
+                      DeliveryPasswordField(
+                        label: 'Senha',
                         controller: passwordC,
-                        obscureText: true,
-                        decoration: const InputDecoration(
-                          labelText: 'senha',
-                        ),
-                        validator: Validatorless.required('Senha obrigatório'),
+                        autofillHints: const [AutofillHints.password],
+                        onSubmitted: _submit,
+                        validator: Validatorless.required('Senha obrigatória'),
                       ),
-                      SizedBox(
-                        height: context.percentHeight(0.03),
-                      ),
-                      Center(
-                        child: DeliveryButton(
-                          onPressed: () {
-                            final valid =
-                                _formKey.currentState?.validate() ?? false;
-                            if (valid) {
-                              controller.login(emailC.text, passwordC.text);
-                            }
-                          },
-                          label: 'Entrar',
-                          width: context.screenWidth,
-                        ),
+                      const SizedBox(height: 24),
+                      DeliveryButton(onPressed: _submit, label: 'Entrar'),
+                      const SizedBox(height: 16),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text('Ainda não tem conta?',
+                              style: MyTextStyles.textSubtitle),
+                          TextButton(
+                            onPressed: () => Navigator.of(context)
+                                .pushNamed('/auth/register'),
+                            child: const Text('Cadastre-se'),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
               ),
             ),
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Não possui uma conta ?',
-                        style:
-                            MyTextStyles.textBold.copyWith(color: Colors.black),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          Navigator.of(context).pushNamed('/auth/register');
-                        },
-                        child: Text(
-                          'Cadastre-se',
-                          style: MyTextStyles.textBold
-                              .copyWith(color: Colors.blue),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            )
-          ],
+          ),
         ),
       ),
     );

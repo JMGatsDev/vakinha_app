@@ -44,7 +44,7 @@ class HomeController extends Cubit<HomeState> {
     final shoppingBag = [...state.shoppingBag];
 
     final orderIndex = shoppingBag.indexWhere(
-        (orderP) => orderP.productModel == orderProduct.productModel);
+        (orderP) => orderP.productModel.id == orderProduct.productModel.id);
 
     if (orderIndex > -1) {
       if (orderProduct.amount == 0) {

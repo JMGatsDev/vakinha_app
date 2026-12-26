@@ -1,13 +1,23 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 class DeliveryAppBar extends AppBar {
-  DeliveryAppBar({super.key, double elevation = 1, super.actions})
+  DeliveryAppBar({super.key, super.actions})
       : super(
-          elevation: elevation,
           title: Image.asset(
             'assets/images/logo.png',
-            width: 80,
-
+            width: 92,
+            semanticLabel: 'Vakinha Burger',
+          ),
+          flexibleSpace: ClipRect(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+              child: const ColoredBox(
+                color: Color(0x8C140E0E),
+                child: SizedBox.expand(),
+              ),
+            ),
           ),
         );
 }

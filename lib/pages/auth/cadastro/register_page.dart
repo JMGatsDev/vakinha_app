@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vakinha_app/core/ui/base_state/base_state.dart';
-import 'package:vakinha_app/core/ui/helpers/size_extensions.dart';
 import 'package:vakinha_app/core/ui/widgets/delivery_appbar.dart';
 import 'package:vakinha_app/pages/auth/cadastro/register_controller.dart';
 import 'package:vakinha_app/pages/auth/cadastro/register_state.dart';
@@ -9,6 +9,9 @@ import 'package:validatorless/validatorless.dart';
 
 import '../../../core/ui/styles/constants.dart';
 import '../../../core/ui/widgets/delivery_button.dart';
+import '../../../core/ui/widgets/delivery_password_field.dart';
+import '../../../core/ui/widgets/delivery_scaffold.dart';
+import '../../../core/ui/widgets/glass_panel.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -31,6 +34,15 @@ class _RegisterPageState extends BaseState<RegisterPage, RegisterController> {
     super.dispose();
   }
 
+  void _submit() {
+    if (_formKey.currentState?.validate() ?? false) {
+      controller.register(
+          name: nameC.text.trim(),
+          email: emailC.text,
+          password: passwordC.text);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<RegisterController, RegisterState>(
@@ -40,110 +52,93 @@ class _RegisterPageState extends BaseState<RegisterPage, RegisterController> {
           register: () => showLoader(),
           error: () {
             hideLoader();
-            showError('Erro ao registrar usuário');
+            showError('Não foi possível criar a conta, tente de novo');
           },
           success: () {
             hideLoader();
-            showSuccess('Cadastro realizado com sucesso');
+            showSuccess('Conta criada! Agora é só entrar');
             Navigator.pop(context);
           },
         );
       },
-      child: Scaffold(
+      child: DeliveryScaffold(
         appBar: DeliveryAppBar(),
-        body: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Padding(
-              padding: EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Cadastro',
-                    style: MyTextStyles.textTitle.copyWith(color: Colors.black),
+        body: Builder(
+          builder: (context) => SingleChildScrollView(
+            padding: MediaQuery.paddingOf(context) + const EdgeInsets.all(16),
+            child: GlassPanel(
+              padding: const EdgeInsets.all(20),
+              child: AutofillGroup(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text('Criar conta', style: MyTextStyles.textTitle),
+                      const SizedBox(height: 24),
+                      TextFormField(
+                        controller: nameC,
+                        textCapitalization: TextCapitalization.words,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.name],
+                        decoration: const InputDecoration(
+                          labelText: 'Nome',
+                        ),
+                        validator: (value) => (value ?? '').trim().isEmpty
+                            ? 'Nome obrigatório'
+                            : null,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: emailC,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.email],
+                        // O teclado costuma pôr um espaço depois da sugestão.
+                        inputFormatters: [
+                          FilteringTextInputFormatter.deny(RegExp(r'\s')),
+                        ],
+                        decoration: const InputDecoration(
+                          labelText: 'E-mail',
+                        ),
+                        validator: Validatorless.multiple(
+                          [
+                            Validatorless.required('E-mail obrigatório'),
+                            Validatorless.email('E-mail inválido')
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      DeliveryPasswordField(
+                        label: 'Senha (mínimo de 6 caracteres)',
+                        controller: passwordC,
+                        autofillHints: const [AutofillHints.newPassword],
+                        validator: Validatorless.multiple(
+                          [
+                            Validatorless.required('Senha obrigatória'),
+                            Validatorless.min(6,
+                                'A senha precisa ter pelo menos 6 caracteres')
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      DeliveryPasswordField(
+                        label: 'Confirmar senha',
+                        autofillHints: const [AutofillHints.newPassword],
+                        onSubmitted: _submit,
+                        validator: Validatorless.multiple(
+                          [
+                            Validatorless.required('Confirme a senha'),
+                            Validatorless.compare(
+                                passwordC, 'As senhas estão diferentes')
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      DeliveryButton(onPressed: _submit, label: 'Cadastrar'),
+                    ],
                   ),
-                  Text(
-                    'Preencha os campos abaixo para criar o seu cadastro',
-                    style: MyTextStyles.textMedium.copyWith(fontSize: 18),
-                  ),
-                  SizedBox(
-                    height: context.percentHeight(0.03),
-                  ),
-                  TextFormField(
-                    controller: nameC,
-                    decoration: const InputDecoration(
-                      labelText: 'Nome',
-                    ),
-                    validator: Validatorless.required('Nome Obrigatório'),
-                  ),
-                  SizedBox(
-                    height: context.percentHeight(0.03),
-                  ),
-                  TextFormField(
-                    controller: emailC,
-                    decoration: const InputDecoration(
-                      labelText: 'E-mail',
-                    ),
-                    validator: Validatorless.multiple(
-                      [
-                        Validatorless.required('E-mail obrigatório'),
-                        Validatorless.email('E-mail inválido')
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                    height: context.percentHeight(0.03),
-                  ),
-                  TextFormField(
-                    obscureText: true,
-                    controller: passwordC,
-                    decoration: const InputDecoration(
-                      labelText: 'Senha',
-                    ),
-                    validator: Validatorless.multiple(
-                      [
-                        Validatorless.required('Senha obrigatório'),
-                        Validatorless.min(6, 'Senha precisa ter 6 digitos')
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                    height: context.percentHeight(0.03),
-                  ),
-                  TextFormField(
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Confirmar senha',
-                    ),
-                    validator: Validatorless.multiple(
-                      [
-                        Validatorless.required('Confirmar senha obrigatório'),
-                        Validatorless.min(6, 'Senha precisa ter 6 digitos'),
-                        Validatorless.compare(passwordC, 'Senhas diferentes')
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                    height: context.percentHeight(0.03),
-                  ),
-                  Center(
-                    child: DeliveryButton(
-                      onPressed: () {
-                        final valid =
-                            _formKey.currentState?.validate() ?? false;
-                        if (valid) {
-                          controller.register(
-                              name: nameC.text,
-                              email: emailC.text,
-                              password: passwordC.text);
-                        }
-                      },
-                      label: 'Cadastrar',
-                      width: context.screenWidth,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
