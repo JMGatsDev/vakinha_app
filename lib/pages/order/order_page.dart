@@ -11,6 +11,7 @@ import 'package:vakinha_app/core/ui/widgets/delivery_scaffold.dart';
 import 'package:vakinha_app/core/ui/widgets/glass_panel.dart';
 import 'package:vakinha_app/core/ui/widgets/product_image.dart';
 import 'package:vakinha_app/dto/order_product_dto.dart';
+import 'package:vakinha_app/models/payment_type.dart';
 import 'package:vakinha_app/pages/order/order_controller.dart';
 import 'package:vakinha_app/pages/order/order_state.dart';
 
@@ -30,6 +31,7 @@ class _OrderPageState extends BaseState<OrderPage, OrderController> {
   late final _bag = [...widget.bag];
   final addressC = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  PaymentType? _payment;
 
   @override
   void dispose() {
@@ -49,6 +51,16 @@ class _OrderPageState extends BaseState<OrderPage, OrderController> {
       }
     });
     if (_bag.isEmpty) Navigator.pop(context);
+  }
+
+  void _send() {
+    final invalid = _formKey.currentState!.validateGranularly();
+    if (invalid.isEmpty) {
+      controller.saveOrder(_bag, addressC.text.trim(), _payment!);
+    } else {
+      // O campo com erro pode estar fora da tela, atrás do teclado.
+      Scrollable.ensureVisible(invalid.first.context, alignment: 0.4);
+    }
   }
 
   @override
@@ -119,6 +131,11 @@ class _OrderPageState extends BaseState<OrderPage, OrderController> {
                         ? 'Endereço obrigatório'
                         : null,
                   ),
+                  const SizedBox(height: 24),
+                  Text('Pagar na entrega',
+                      style: MyTextStyles.textTitle.copyWith(fontSize: 18)),
+                  const SizedBox(height: 12),
+                  _PaymentField(onChanged: (payment) => _payment = payment),
                 ],
               ),
             ),
@@ -153,15 +170,60 @@ class _OrderPageState extends BaseState<OrderPage, OrderController> {
                   flex: 3,
                   child: DeliveryButton(
                     label: 'Finalizar pedido',
-                    onPressed: () {
-                      if (_formKey.currentState?.validate() ?? false) {
-                        controller.saveOrder(_bag, addressC.text.trim());
-                      }
-                    },
+                    onPressed: _send,
                   )),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _PaymentField extends StatelessWidget {
+  const _PaymentField({required this.onChanged});
+
+  final ValueChanged<PaymentType?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return FormField<PaymentType>(
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      validator: (value) => value == null ? 'Escolha como pagar' : null,
+      builder: (field) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (field.errorText case final error?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(error,
+                  style: MyTextStyles.textRegular
+                      .copyWith(fontSize: 13, color: ColorsApp.dangerText)),
+            ),
+          GlassPanel(
+            child: RadioGroup<PaymentType>(
+              groupValue: field.value,
+              onChanged: (value) {
+                field.didChange(value);
+                onChanged(value);
+              },
+              child: Column(
+                children: [
+                  for (final payment in PaymentType.values)
+                    RadioListTile<PaymentType>(
+                      value: payment,
+                      activeColor: ColorsApp.price,
+                      title: Text(
+                        payment.label,
+                        style: MyTextStyles.textMedium
+                            .copyWith(fontSize: 16, color: ColorsApp.text),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

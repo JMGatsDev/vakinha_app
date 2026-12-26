@@ -8,6 +8,7 @@ import 'package:vakinha_app/core/exceptions/repository_exception.dart';
 import 'package:vakinha_app/core/exceptions/unauthorized_exceptions.dart';
 import 'package:vakinha_app/core/rest_client/custom_dio.dart';
 import 'package:vakinha_app/dto/order_product_dto.dart';
+import 'package:vakinha_app/models/payment_type.dart';
 import 'package:vakinha_app/models/product_model.dart';
 import 'package:vakinha_app/repository/order/order_repository_impl.dart';
 
@@ -50,7 +51,7 @@ void main() {
   Future<_FakeApi> save(int status) async {
     final api = _FakeApi(status);
     await OrderRepositoryImpl(dio: CustomDio()..httpClientAdapter = api)
-        .saveOrder(_bag, 'Rua A, 1');
+        .saveOrder(_bag, 'Rua A, 1', PaymentType.pix);
     return api;
   }
 
@@ -65,6 +66,7 @@ void main() {
     expect(request.data, {
       'user_id': '#userAuthRef',
       'address': 'Rua A, 1',
+      'payment': 'pix',
       'created_at': request.data['created_at'],
       'products': [
         {'id': 7, 'amount': 2, 'price': 10}
@@ -95,7 +97,7 @@ void main() {
       '/orders': '[{"id":1,"user_id":"1","address":"Rua 1",'
           '"products":[{"id":7,"amount":2}]},'
           '{"id":2,"user_id":"1","address":"Rua 2",'
-          '"created_at":"2026-12-26T03:30:00.000Z",'
+          '"created_at":"2026-12-26T03:30:00.000Z","payment":"card",'
           '"products":[{"id":7,"amount":2,"price":18.9},'
           '{"id":8,"amount":1,"price":20}]}]',
     });
@@ -108,6 +110,8 @@ void main() {
     expect(newest.total, closeTo(57.8, 0.001));
     expect(oldest.createdAt, isNull);
     expect(oldest.total, isNull);
+    expect(newest.payment, PaymentType.card);
+    expect(oldest.payment, isNull);
   });
 
   test('sessão encerrada vira UnauthorizedExceptions', () async {

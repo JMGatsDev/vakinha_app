@@ -5,6 +5,7 @@ import 'package:vakinha_app/core/exceptions/repository_exception.dart';
 import 'package:vakinha_app/core/exceptions/unauthorized_exceptions.dart';
 import 'package:vakinha_app/dto/order_product_dto.dart';
 import 'package:vakinha_app/models/order_model.dart';
+import 'package:vakinha_app/models/payment_type.dart';
 import 'package:vakinha_app/models/product_model.dart';
 import 'package:vakinha_app/pages/my_orders/my_orders_controller.dart';
 import 'package:vakinha_app/pages/my_orders/my_orders_page.dart';
@@ -20,7 +21,8 @@ class _FakeOrderRepository implements OrderRepository {
       error == null ? orders : throw error!;
 
   @override
-  Future<void> saveOrder(List<OrderProductDto> products, String address) =>
+  Future<void> saveOrder(List<OrderProductDto> products, String address,
+          PaymentType payment) =>
       throw UnimplementedError();
 }
 
@@ -71,20 +73,23 @@ void main() {
     expect(find.text('Entrega em Rua A, 1'), findsOneWidget);
   });
 
-  testWidgets('mostra data e total só quando o pedido tem', (tester) async {
+  testWidgets('mostra data, total e pagamento só quando o pedido tem',
+      (tester) async {
     repository.orders = [
       OrderModel(
           id: 6,
           address: 'Rua B',
           items: [(productId: 1, amount: 1)],
           createdAt: DateTime(2026, 12, 26, 9, 5),
-          total: 1234.5),
+          total: 1234.5,
+          payment: PaymentType.pix),
       order,
     ];
     await pumpOrders(tester);
 
     expect(find.text('26/12/2026 às 09:05'), findsOneWidget);
     expect(find.textContaining('Total:'), findsOneWidget);
+    expect(find.text('Pagamento na entrega: Pix'), findsOneWidget);
     expect(find.textContaining('1.234,50'), findsOneWidget);
   });
 

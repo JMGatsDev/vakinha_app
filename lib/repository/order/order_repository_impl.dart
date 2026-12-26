@@ -6,6 +6,7 @@ import 'package:vakinha_app/core/exceptions/unauthorized_exceptions.dart';
 import 'package:vakinha_app/core/rest_client/custom_dio.dart';
 import 'package:vakinha_app/dto/order_product_dto.dart';
 import 'package:vakinha_app/models/order_model.dart';
+import 'package:vakinha_app/models/payment_type.dart';
 
 import 'order_repository.dart';
 
@@ -15,12 +16,14 @@ class OrderRepositoryImpl implements OrderRepository {
   OrderRepositoryImpl({required this.dio});
 
   @override
-  Future<void> saveOrder(List<OrderProductDto> products, String address) async {
+  Future<void> saveOrder(List<OrderProductDto> products, String address,
+      PaymentType payment) async {
     try {
       await dio.auth().post('/orders', data: {
         // A API troca pelo id do usuário do token.
         'user_id': '#userAuthRef',
         'address': address,
+        'payment': payment.name,
         // shortcut: data e preço vêm do aparelho porque a API local só armazena;
         // com um backend real, ele deve definir os dois.
         'created_at': DateTime.now().toUtc().toIso8601String(),

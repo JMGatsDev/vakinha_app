@@ -1,11 +1,14 @@
+import 'package:vakinha_app/models/payment_type.dart';
+
 class OrderModel {
   final int id;
   final String address;
   final List<({int productId, int amount})> items;
 
-  /// Nulos nos pedidos feitos antes de a API guardar data e preço.
+  /// Nulos nos pedidos feitos antes de a API guardar esses dados.
   final DateTime? createdAt;
   final double? total;
+  final PaymentType? payment;
 
   OrderModel({
     required this.id,
@@ -13,6 +16,7 @@ class OrderModel {
     required this.items,
     this.createdAt,
     this.total,
+    this.payment,
   });
 
   factory OrderModel.fromMap(Map<String, dynamic> map) {
@@ -29,6 +33,7 @@ class OrderModel {
           ? null
           : products.fold<double>(
               0, (sum, item) => sum + item['price'] * item['amount']),
+      payment: PaymentType.values.asNameMap()[map['payment']],
     );
   }
 }

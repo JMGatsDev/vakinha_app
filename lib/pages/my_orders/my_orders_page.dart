@@ -127,6 +127,9 @@ class _OrderCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text('Entrega em ${order.address}',
               style: MyTextStyles.textSubtitle.copyWith(fontSize: 14)),
+          if (order.payment case final payment?)
+            Text('Pagamento na entrega: ${payment.label}',
+                style: MyTextStyles.textSubtitle.copyWith(fontSize: 14)),
           if (order.total case final total?) ...[
             const SizedBox(height: 8),
             Text('Total: ${total.currentcyPTBR}',
