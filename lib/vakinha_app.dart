@@ -4,6 +4,7 @@ import 'package:vakinha_app/core/ui/styles/app_theme.dart';
 import 'package:vakinha_app/pages/auth/cadastro/register_router.dart';
 import 'package:vakinha_app/pages/auth/login/login_router.dart';
 import 'package:vakinha_app/pages/home/home_router.dart';
+import 'package:vakinha_app/pages/order/order_router.dart';
 import 'package:vakinha_app/pages/product_datail/product_datail_router.dart';
 import 'package:vakinha_app/pages/splash/splash_page.dart';
 
@@ -20,6 +21,7 @@ class VakinhaApp extends StatelessWidget {
           '/': (context) => const SplashPage(),
           '/home': (context) => HomeRouter.page,
           '/home/productDetail': (context) => ProductDetailRouter.page,
+          '/order': (context) => OrderRouter.page,
           '/auth/login': (context) => LoginRouter.page,
           '/auth/register': (context) => RegisterRouter.page
         },

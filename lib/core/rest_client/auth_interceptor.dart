@@ -41,7 +41,7 @@ class AuthInterceptor extends QueuedInterceptor {
           await sp.remove('accessToken');
           await sp.remove('refreshToken');
         }
-        return handler.next(err);
+        return handler.next(e);
       }
     }
 

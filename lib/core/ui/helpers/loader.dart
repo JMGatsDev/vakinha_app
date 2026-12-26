@@ -9,9 +9,14 @@ mixin Loader<T extends StatefulWidget> on State<T> {
       isOpen = true;
       showDialog(
         context: context,
+        // Se o usuário fechasse o loader, o hideLoader fecharia a tela.
+        barrierDismissible: false,
         builder: (context) {
-          return LoadingAnimationWidget.threeArchedCircle(
-              color: Colors.white, size: 60);
+          return PopScope(
+            canPop: false,
+            child: LoadingAnimationWidget.threeArchedCircle(
+                color: Colors.white, size: 60),
+          );
         },
       );
     }
