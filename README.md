@@ -3,20 +3,19 @@
 App Flutter de **delivery de hambúrgueres**: o usuário cria a conta, escolhe os lanches do cardápio, monta a sacola e vê o total do pedido.
 Projeto desenvolvido durante a **Dart Week**.
 
-<!-- Prints: adicionar imagens em docs/prints/ e descomentar
 <p align="center">
-  <img src="docs/prints/login.png" width="230">
-  <img src="docs/prints/cardapio.png" width="230">
-  <img src="docs/prints/detalhe.png" width="230">
+  <img src="docs/prints/cardapio.png" width="200" alt="Cardápio com busca e sacola">
+  <img src="docs/prints/detalhe.png" width="200" alt="Detalhe do produto">
+  <img src="docs/prints/sacola.png" width="200" alt="Sacola com quantidades e endereço">
+  <img src="docs/prints/login.png" width="200" alt="Tela de login">
 </p>
--->
 
 ## ✨ Funcionalidades
 - **Cadastro e login**: o backend devolve access token e refresh token, que ficam criptografados no aparelho com `flutter_secure_storage`
-- **Cardápio** carregado da API
+- **Cardápio** carregado da API, com busca, adição direta pelo "+" e opção de tentar de novo se a conexão falhar
 - **Detalhe do produto**, com seletor de quantidade e preço calculado na hora
 - **Sacola de compras**, com o total do pedido e confirmação antes de remover um item
-- **Pedido** com resumo dos itens, total e endereço de entrega, enviado com o token do usuário
+- **Sacola do pedido** com quantidades editáveis, total e endereço de entrega, enviada com o token do usuário
 - **Sessão**: quem já entrou vai direto para o cardápio, com renovação automática do token e logout
 
 ### 🚧 Ainda não implementado
