@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:vakinha_app/core/ui/base_state/base_state.dart';
 import 'package:vakinha_app/core/ui/styles/constants.dart';
-import 'package:vakinha_app/core/ui/widgets/delivery_button.dart';
+import 'package:vakinha_app/core/ui/widgets/retry_message.dart';
 import 'package:vakinha_app/core/ui/widgets/delivery_scaffold.dart';
 import 'package:vakinha_app/core/ui/widgets/glass_panel.dart';
 import 'package:vakinha_app/pages/home/home_controller.dart';
@@ -44,8 +44,9 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
     super.onReady();
   }
 
-  Future<void> _login() async {
-    await Navigator.of(context).pushNamed('/auth/login');
+  /// Entrar ou perder a sessão na outra tela muda os botões do topo.
+  Future<void> _open(String route) async {
+    await Navigator.of(context).pushNamed(route);
     await controller.checkSession();
   }
 
@@ -80,11 +81,26 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
         actions: [
           BlocSelector<HomeController, HomeState, bool>(
             selector: (state) => state.isLoggedIn,
-            builder: (context, isLoggedIn) => IconButton(
-              tooltip: isLoggedIn ? 'Sair da conta' : 'Entrar',
-              onPressed: isLoggedIn ? _confirmLogout : _login,
-              icon: Icon(isLoggedIn ? Icons.logout : Icons.person_outline),
-            ),
+            builder: (context, isLoggedIn) => isLoggedIn
+                ? Row(
+                    children: [
+                      IconButton(
+                        tooltip: 'Meus pedidos',
+                        onPressed: () => _open('/orders'),
+                        icon: const Icon(Icons.receipt_long_outlined),
+                      ),
+                      IconButton(
+                        tooltip: 'Sair da conta',
+                        onPressed: _confirmLogout,
+                        icon: const Icon(Icons.logout),
+                      ),
+                    ],
+                  )
+                : IconButton(
+                    tooltip: 'Entrar',
+                    onPressed: () => _open('/auth/login'),
+                    icon: const Icon(Icons.person_outline),
+                  ),
           ),
         ],
       ),
@@ -137,12 +153,12 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                             textAlign: TextAlign.center,
                             style: MyTextStyles.textSubtitle,
                           ),
-                        HomeStateStatus.error => _HomeMessage(
+                        HomeStateStatus.error => RetryMessage(
                             text: 'O cardápio não carregou. '
                                 'Confira sua internet.',
                             onRetry: controller.loadProducts,
                           ),
-                        HomeStateStatus.loaded => _HomeMessage(
+                        HomeStateStatus.loaded => RetryMessage(
                             text: 'Nenhum lanche disponível agora.',
                             onRetry: controller.loadProducts,
                           ),
@@ -245,25 +261,6 @@ class _StoreHeader extends StatelessWidget {
             ),
           ),
         ),
-      ],
-    );
-  }
-}
-
-class _HomeMessage extends StatelessWidget {
-  const _HomeMessage({required this.text, required this.onRetry});
-
-  final String text;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(text,
-            textAlign: TextAlign.center, style: MyTextStyles.textSubtitle),
-        const SizedBox(height: 16),
-        DeliveryButton(onPressed: onRetry, label: 'Tentar de novo'),
       ],
     );
   }

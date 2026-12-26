@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:vakinha_app/core/exceptions/repository_exception.dart';
 import 'package:vakinha_app/core/exceptions/unauthorized_exceptions.dart';
 import 'package:vakinha_app/dto/order_product_dto.dart';
+import 'package:vakinha_app/models/order_model.dart';
 import 'package:vakinha_app/models/product_model.dart';
 import 'package:vakinha_app/pages/order/order_controller.dart';
 import 'package:vakinha_app/pages/order/order_page.dart';
@@ -14,6 +15,9 @@ import 'package:vakinha_app/repository/order/order_repository.dart';
 class _FakeOrderRepository implements OrderRepository {
   final addresses = <String>[];
   var response = Completer<void>();
+
+  @override
+  Future<List<OrderModel>> findMyOrders() async => [];
 
   @override
   Future<void> saveOrder(List<OrderProductDto> products, String address) {

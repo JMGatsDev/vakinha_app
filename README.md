@@ -16,10 +16,11 @@ Projeto desenvolvido durante a **Dart Week**.
 - **Detalhe do produto**, com seletor de quantidade e preço calculado na hora
 - **Sacola de compras**, com o total do pedido e confirmação antes de remover um item
 - **Sacola do pedido** com quantidades editáveis, total e endereço de entrega, enviada com o token do usuário
+- **Meus pedidos**: lista dos pedidos já feitos, com data e total, do mais novo para o mais antigo
 - **Sessão**: quem já entrou vai direto para o cardápio, com renovação automática do token e logout
 
 ### 🚧 Ainda não implementado
-- Forma de pagamento e acompanhamento dos pedidos
+- Forma de pagamento e acompanhamento da entrega
 
 ## 🛠️ Tecnologias
 | Área | Pacotes |
@@ -36,10 +37,10 @@ Padrão **MVC com Cubit**:
 ```
 lib/
 ├── core/         # env, rest client (Dio), exceções, extensões, tema e widgets reutilizáveis
-├── models/       # AuthModel, ProductModel
+├── models/       # AuthModel, ProductModel, OrderModel
 ├── dto/          # OrderProductDto (produto + quantidade + total)
 ├── repository/   # acesso à API (auth, products, order)
-└── pages/        # splash, auth (login/cadastro), home (cardápio + sacola), product_detail, order
+└── pages/        # splash, auth (login/cadastro), home (cardápio + sacola), product_detail, order, my_orders
 ```
 
 - Cada página tem **page + controller (Cubit) + state + router**. O router injeta as dependências com Provider.
