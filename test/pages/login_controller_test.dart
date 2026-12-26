@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:vakinha_app/core/exceptions/repository_exception.dart';
 import 'package:vakinha_app/core/exceptions/unauthorized_exceptions.dart';
 import 'package:vakinha_app/models/auth_model.dart';
@@ -23,17 +23,17 @@ class _FakeAuthRepository implements AuthRepository {
 }
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
 
   test('login com sucesso salva os tokens', () async {
     final controller = LoginController(_FakeAuthRepository());
 
     await controller.login('a@a.com', '123456');
 
-    final sp = await SharedPreferences.getInstance();
+    const storage = FlutterSecureStorage();
     expect(controller.state.status, LoginStateStatus.success);
-    expect(sp.getString('accessToken'), 'access');
-    expect(sp.getString('refreshToken'), 'refresh');
+    expect(await storage.read(key: 'accessToken'), 'access');
+    expect(await storage.read(key: 'refreshToken'), 'refresh');
   });
 
   test('credenciais inválidas geram loginError e não salvam token', () async {
@@ -42,9 +42,9 @@ void main() {
 
     await controller.login('a@a.com', 'errada');
 
-    final sp = await SharedPreferences.getInstance();
+    const storage = FlutterSecureStorage();
     expect(controller.state.status, LoginStateStatus.loginError);
-    expect(sp.containsKey('accessToken'), isFalse);
+    expect(await storage.containsKey(key: 'accessToken'), isFalse);
   });
 
   test('falha da API gera error', () async {

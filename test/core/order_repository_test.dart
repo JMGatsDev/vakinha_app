@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:vakinha_app/core/exceptions/repository_exception.dart';
 import 'package:vakinha_app/core/exceptions/unauthorized_exceptions.dart';
 import 'package:vakinha_app/core/rest_client/custom_dio.dart';
@@ -41,7 +41,7 @@ final _bag = [
 void main() {
   setUp(() {
     dotenv.loadFromString(envString: 'backend_base_url=http://localhost');
-    SharedPreferences.setMockInitialValues(
+    FlutterSecureStorage.setMockInitialValues(
         {'accessToken': 'access', 'refreshToken': 'refresh'});
   });
 

@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'custom_dio.dart';
 
@@ -9,12 +9,12 @@ class AuthInterceptor extends QueuedInterceptor {
   AuthInterceptor(this._dio);
 
   final CustomDio _dio;
+  static const _storage = FlutterSecureStorage();
 
   @override
   Future<void> onRequest(
       RequestOptions options, RequestInterceptorHandler handler) async {
-    final sp = await SharedPreferences.getInstance();
-    final accessToken = sp.getString('accessToken');
+    final accessToken = await _storage.read(key: 'accessToken');
     if (accessToken != null) {
       options.headers['Authorization'] = 'Bearer $accessToken';
     }
@@ -24,8 +24,7 @@ class AuthInterceptor extends QueuedInterceptor {
   @override
   Future<void> onError(
       DioException err, ErrorInterceptorHandler handler) async {
-    final sp = await SharedPreferences.getInstance();
-    final accessToken = sp.getString('accessToken');
+    final accessToken = await _storage.read(key: 'accessToken');
     if (err.response?.statusCode != 403 || accessToken == null) {
       return handler.next(err);
     }
@@ -34,12 +33,12 @@ class AuthInterceptor extends QueuedInterceptor {
     // Se o token salvo já é outro, uma requisição anterior da fila renovou.
     if (options.headers['Authorization'] == 'Bearer $accessToken') {
       try {
-        await _refreshToken(sp, accessToken);
+        await _refreshToken(accessToken);
       } on DioException catch (e) {
         // shortcut: todo 403 encerra a sessão; rever se a API passar a usar 403 para falta de permissão.
         if (e.response?.statusCode == 403) {
-          await sp.remove('accessToken');
-          await sp.remove('refreshToken');
+          await _storage.delete(key: 'accessToken');
+          await _storage.delete(key: 'refreshToken');
         }
         return handler.next(e);
       }
@@ -47,20 +46,22 @@ class AuthInterceptor extends QueuedInterceptor {
 
     try {
       options.headers['Authorization'] =
-          'Bearer ${sp.getString('accessToken')}';
+          'Bearer ${await _storage.read(key: 'accessToken')}';
       handler.resolve(await _dio.unauth().fetch(options));
     } on DioException catch (e) {
       handler.next(e);
     }
   }
 
-  Future<void> _refreshToken(SharedPreferences sp, String accessToken) async {
+  Future<void> _refreshToken(String accessToken) async {
     final result = await _dio.unauth().put(
           '/auth/refresh',
-          data: {'refresh_token': sp.getString('refreshToken')},
+          data: {'refresh_token': await _storage.read(key: 'refreshToken')},
           options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
         );
-    await sp.setString('accessToken', result.data['access_token']);
-    await sp.setString('refreshToken', result.data['refresh_token']);
+    await _storage.write(
+        key: 'accessToken', value: result.data['access_token']);
+    await _storage.write(
+        key: 'refreshToken', value: result.data['refresh_token']);
   }
 }

@@ -12,7 +12,7 @@ Projeto desenvolvido durante a **Dart Week**.
 -->
 
 ## ✨ Funcionalidades
-- **Cadastro e login**: o backend devolve access token e refresh token, que ficam salvos no aparelho com `shared_preferences`
+- **Cadastro e login**: o backend devolve access token e refresh token, que ficam criptografados no aparelho com `flutter_secure_storage`
 - **Cardápio** carregado da API
 - **Detalhe do produto**, com seletor de quantidade e preço calculado na hora
 - **Sacola de compras**, com o total do pedido e confirmação antes de remover um item
@@ -28,7 +28,7 @@ Projeto desenvolvido durante a **Dart Week**.
 | Gerência de estado | `bloc`, `flutter_bloc` (Cubit), `equatable`, `match_generator` |
 | Injeção de dependência | `provider` |
 | HTTP e configuração | `dio`, `flutter_dotenv` |
-| Armazenamento local | `shared_preferences` |
+| Armazenamento local | `flutter_secure_storage` |
 | Interface | `loading_animation_widget`, `top_snackbar_flutter`, `auto_size_text`, `validatorless`, `intl` |
 
 ## 🧱 Arquitetura

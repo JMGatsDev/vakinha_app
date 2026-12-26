@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:vakinha_app/core/extensions/formatter_extension.dart';
 import 'package:vakinha_app/core/ui/helpers/size_extensions.dart';
 import 'package:vakinha_app/core/ui/styles/constants.dart';
@@ -76,8 +76,8 @@ class ShoppinBagWidget extends StatelessWidget {
   Future<void> _goORder(BuildContext context) async {
     final navigator = Navigator.of(context);
     final controller = context.read<HomeController>();
-    final sp = await SharedPreferences.getInstance();
-    if (!sp.containsKey('accessToken')) {
+    const storage = FlutterSecureStorage();
+    if (!await storage.containsKey(key: 'accessToken')) {
       //login
       final loggedIn = await navigator.pushNamed('/auth/login');
       await controller.checkSession();

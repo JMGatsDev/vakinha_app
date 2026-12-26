@@ -5,7 +5,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:vakinha_app/core/rest_client/custom_dio.dart';
 
 /// Só aceita o token `novo`; a renovação responde com [refreshStatus].
@@ -42,13 +42,12 @@ class _FakeApi implements HttpClientAdapter {
 }
 
 void main() {
-  late SharedPreferences sp;
+  const storage = FlutterSecureStorage();
 
   Future<(CustomDio, _FakeApi)> setUpDio(String? token,
       {int? refreshStatus = 200}) async {
-    SharedPreferences.setMockInitialValues(
+    FlutterSecureStorage.setMockInitialValues(
         token == null ? {} : {'accessToken': token, 'refreshToken': 'refresh'});
-    sp = await SharedPreferences.getInstance();
     final api = _FakeApi(refreshStatus: refreshStatus);
     return (CustomDio()..httpClientAdapter = api, api);
   }
@@ -73,8 +72,8 @@ void main() {
     expect(response.statusCode, 200);
     expect(api.calls,
         ['/me Bearer vencido', '/auth/refresh Bearer vencido', '/me Bearer novo']);
-    expect(sp.getString('accessToken'), 'novo');
-    expect(sp.getString('refreshToken'), 'refresh-novo');
+    expect(await storage.read(key: 'accessToken'), 'novo');
+    expect(await storage.read(key: 'refreshToken'), 'refresh-novo');
   });
 
   test('requisições simultâneas renovam o token uma única vez', () async {
@@ -90,7 +89,7 @@ void main() {
 
     await expectLater(dio.auth().get('/me'), throwsA(isA<DioException>()));
 
-    expect(sp.getKeys(), isEmpty);
+    expect(await storage.readAll(), isEmpty);
   });
 
   test('falha de rede na renovação mantém a sessão', () async {
@@ -98,6 +97,6 @@ void main() {
 
     await expectLater(dio.auth().get('/me'), throwsA(isA<DioException>()));
 
-    expect(sp.getString('accessToken'), 'vencido');
+    expect(await storage.read(key: 'accessToken'), 'vencido');
   });
 }
