@@ -13,6 +13,20 @@ import 'package:vakinha_app/pages/home/widgets/shoppin_bag_widget.dart';
 
 import '../../core/ui/widgets/delivery_appbar.dart';
 
+/// Minúsculas e sem acento, para "pao" encontrar "Pão".
+String _searchable(String text) {
+  const accents = {
+    'a': '[áàâã]',
+    'e': '[éê]',
+    'i': 'í',
+    'o': '[óôõ]',
+    'u': '[úü]',
+    'c': 'ç',
+  };
+  return accents.entries.fold(text.toLowerCase(),
+      (text, entry) => text.replaceAll(RegExp(entry.value), entry.key));
+}
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -84,10 +98,11 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
           }
         },
         builder: (context, state) {
+          final search = _searchable(_search.trim());
           final products = state.products
-              .where((product) => '${product.name} ${product.description}'
-                  .toLowerCase()
-                  .contains(_search.trim().toLowerCase()))
+              .where((product) =>
+                  _searchable('${product.name} ${product.description}')
+                      .contains(search))
               .toList();
           final padding = MediaQuery.paddingOf(context);
           return RefreshIndicator(

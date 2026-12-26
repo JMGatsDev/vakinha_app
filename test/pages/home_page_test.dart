@@ -88,6 +88,12 @@ void main() {
     await tester.pump();
     expect(find.text('X-Tudo'), findsOneWidget);
 
+    for (final search in ['pao', 'PÃO', 'hamburgueres']) {
+      await tester.enterText(find.byType(TextField), search);
+      await tester.pump();
+      expect(find.text('X-Tudo'), findsOneWidget, reason: search);
+    }
+
     await tester.enterText(find.byType(TextField), 'pizza');
     await tester.pump();
     expect(find.text('X-Tudo'), findsNothing);
